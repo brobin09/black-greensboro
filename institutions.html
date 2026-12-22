@@ -11,7 +11,7 @@
 <div id="list"><h1>Institution <i>files</i></h1>
 <p>Find a church, school or business. Follow its addresses through the city directories and read where <i>The Future Outlook</i> named it.</p>
 <p class="warn">Built by AI from uncorrected scan text and not checked by a historian. One place can have several files under different spellings, types are guessed from words in the name, and a newspaper match can be a different place with the same name. Check the original pages before citing.</p>
-<div class="row"><input id="q" placeholder="Search names and addresses" aria-label="Search names and addresses"><select id="t" aria-label="Type"><option value="">All types</option></select><label class="small"><input type="checkbox" id="d"> Dated files only</label><select id="s" aria-label="Sort"><option value="m">Most newspaper mentions</option><option value="y">Most directory years</option><option value="f">First listed</option><option value="n">Name</option></select></div>
+<div class="row"><input id="q" placeholder="Search places, people, addresses" aria-label="Search places, people, addresses"><select id="t" aria-label="Type"><option value="">All types</option></select><label class="small"><input type="checkbox" id="d"> Dated files only</label><label class="small"><input type="checkbox" id="h"> With a history</label><select id="s" aria-label="Sort"><option value="m">Most newspaper mentions</option><option value="y">Most directory years</option><option value="f">First listed</option><option value="n">Name</option></select></div>
 <p id="n" class="small"></p><p class="small">■ Future Outlook mentions per year &nbsp; <span style="color:var(--wine)">◆</span> Listed in a directory</p>
 <div class="head"><div>Institution</div><div class="strip" id="axis"></div><div class="num">Mentions</div><div class="num">Dir. yrs</div></div><div id="out"></div><p><button id="more">Show more</button></p></div>
 <div id="file" hidden></div>
@@ -24,12 +24,12 @@ get("institutions.json").then(async I=>{const M=await meta;
  $("#t").insertAdjacentHTML("beforeend",[...new Set(I.map(i=>i.t))].sort().map(t=>`<option>${t}</option>`).join(""));
  $("#q").value=q.get("q")||"";$("#t").value=q.get("t")||"";
  function draw(){const s=$("#q").value.toLowerCase(),t=$("#t").value,d=$("#d").checked,k=$("#s").value;
-  const r=I.filter(i=>(!t||i.t==t)&&(!d||i.e)&&(!s||(i.n+" "+i.a).toLowerCase().includes(s)));
+  const r=I.filter(i=>(!t||i.t==t)&&(!d||i.e)&&(!$("#h").checked||i.h)&&(!s||(i.n+" "+i.a).toLowerCase().includes(s)));
   r.sort((a,b)=>k=="n"?a.n.localeCompare(b.n):k=="f"?a.y[0]-b.y[0]:k=="y"?b.y.length-a.y.length:b.m-a.m||b.y.length-a.y.length);
   $("#n").textContent=`${r.length.toLocaleString()} of ${I.length.toLocaleString()} files · newspaper pages searched: ${M.paper_pages}, ${M.paper_range.join(" to ")}`;
-  $("#out").innerHTML=r.slice(0,limit).map(i=>`<a class="reg" href="#${i.id}"><div><b>${esc(i.n)}</b><span class="small">${i.t}${i.e?` · <strong>Established ${i.e}</strong>`:""} · ${i.y[0]}–${i.y.at(-1)}</span></div>${strip(i.y,i.p)}<div class="num">${i.m}</div><div class="num">${i.y.length}</div></a>`).join("");
+  $("#out").innerHTML=r.slice(0,limit).map(i=>`<a class="reg" href="#${i.id}"><div><b>${esc(i.n)}</b><span class="small">${i.t}${i.e?` · <strong>Established ${i.e}</strong>`:""}${i.h?" · <strong>History</strong>":""} · ${i.y[0]}–${i.y.at(-1)}</span></div>${strip(i.y,i.p)}<div class="num">${i.m}</div><div class="num">${i.y.length}</div></a>`).join("");
   $("#more").hidden=r.length<=limit}
- $("#q").oninput=$("#t").onchange=$("#d").onchange=$("#s").onchange=()=>{limit=100;draw()};$("#more").onclick=()=>{limit+=200;draw()};
+ $("#q").oninput=$("#t").onchange=$("#d").onchange=$("#h").onchange=$("#s").onchange=()=>{limit=100;draw()};$("#more").onclick=()=>{limit+=200;draw()};
  let at=0;
  async function route(){const id=decodeURIComponent(location.hash.slice(1));
   if(!id){$("#file").hidden=true;$("#list").hidden=false;scrollTo(0,at);return}
@@ -39,8 +39,10 @@ get("institutions.json").then(async I=>{const M=await meta;
   $("#file").innerHTML=`<p><a href="#">← All institutions</a></p><div class="small">${f.kind}</div><h1>${esc(f.name)}</h1>
   <div class="stats"><div><b>${n}</b>Future Outlook mentions</div><div><b>${f.years[0]}–${f.years.at(-1)}</b>years listed</div><div><b>${f.years.length}</b>directory years</div></div>
   ${f.est?`<p><strong>Established ${f.est[0]}</strong> · ${esc(f.est[1])} <a href="${f.est[2]}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
+  ${f.hist?`<h2>Short history</h2><p class="warn">Drafted by AI from the linked sources and not checked by a historian.</p>${f.hist.map(h=>`<p>${esc(h[0])} <a class="small" href="${h[2]}" target="_blank" rel="noopener">(${esc(h[1])})</a></p>`).join("")}`:""}
+  ${f.who.length?`<h2>Connections</h2><ul>${f.who.map(w=>`<li><b>${esc(w[0])}</b>: ${esc(w[1])} <a class="small" href="${w[3]}" target="_blank" rel="noopener">(${esc(w[2])})</a></li>`).join("")}</ul>`:""}
   <div style="margin:20px 0">${strip(f.years,f.per)}<div class="strip" style="border:0">${[1880,1900,1920,1940].map(y=>`<span class="small" style="left:${x(y)}">${y}</span>`).join("")}</div></div>
-  ${f.today.length?`<h2>Find it today</h2><p class="small">The old numbers searched on today's map. Streets were renumbered and cleared, so what you find may not be the same spot.</p>${f.today.map(a=>`<p><a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(a[1]+", Greensboro, NC")}" target="_blank" rel="noopener">${esc(a[0])}${a[1]!=a[0]?" → "+esc(a[1]):""} ↗</a></p>`).join("")}`:""}<h2>In the directories</h2>${table(["Year","Address","As printed (scan text)","Map"],f.dir.map(e=>[source(M,e[0],e[3]),esc(e[1]),esc(e[2]),`<a href="map.html?year=${e[0]}&sanborn=1">${e[0]}</a>`]))}
+  ${f.today.length?`<h2>Find it today</h2><p class="small">The old numbers searched on today's map. Streets were renumbered and cleared, so what you find may not be the same spot.</p>${f.today.map(a=>`<p><a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(a[1]+", Greensboro, NC")}" target="_blank" rel="noopener">${esc(a[0])}${a[1]!=a[0]?" → "+esc(a[1]):""} ↗</a></p>`).join("")}`:""}${f.people.length?`<h2>People named in the directories</h2><p class="small">Read by machine from the listing lines, so names may be misspelled or split. Years are directory years, not full terms. Select a name to search for it.</p>${table(["Name","Listed as","Years"],f.people.map(x=>[`<a href="institutions.html?q=${encodeURIComponent(x[0])}#">${esc(x[0])}</a>`,esc(x[1]),x[2].length>1?x[2][0]+"–"+x[2].at(-1):x[2][0]]))}`:""}<h2>In the directories</h2>${table(["Year","Address","As printed (scan text)","Map"],f.dir.map(e=>[source(M,e[0],e[3]),esc(e[1]),esc(e[2]),`<a href="map.html?year=${e[0]}&sanborn=1">${e[0]}</a>`]))}
   <h2>In The Future Outlook</h2>${f.paper.length?f.paper.slice(0,80).map(h=>`<p><a href="https://www.loc.gov/resource/sn97064597/${h[0]}/ed-1/?sp=${h[1]}" target="_blank" rel="noopener">${h[0]}, p. ${h[1]} ↗</a><br><span class="small">…${esc(h[2])}<mark>${esc(h[3])}</mark>${esc(h[4])}…</span></p>`).join("")+(f.paper.length>80?`<p class="small">First 80 of ${f.paper.length} pages shown.</p>`:""):`<p class="small">No match for this name in the pages loaded so far.</p>`}`;
   scrollTo(0,0)}
  onhashchange=route;draw();route();
