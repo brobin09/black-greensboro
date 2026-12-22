@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Future Outlook · Black Greensboro</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>The <i>Future Outlook</i></h1><p>A Black weekly published in Greensboro. Text from the <a href="https://www.loc.gov/item/sn97064597/">Library of Congress</a>.</p><p class="small" id="cov"></p><form class="row" id="f"><input id="q" placeholder="Word or name" aria-label="Word or name" required minlength="3"><button>Search</button></form><div id="out"></div>
+</main><script src="common.js"></script><script>
+
+meta.then(m=>{const ys=Object.keys(m.outlook).sort();
+ $("#cov").textContent=ys.length?"Loaded so far: "+ys.map(y=>`${y} (${m.outlook[y].issues} issues)`).join(", ")+". OCR of old newsprint misses many words.":"No newspaper pages have been loaded yet.";
+ $("#f").onsubmit=async e=>{e.preventDefault();const s=$("#q").value.trim(),re=new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");$("#out").textContent="Searching…";let h="",n=0;
+  for(const y of ys){for(const[d,p,t] of await get(`outlook/${y}.json`)){const i=t.search(re);if(i<0)continue;n++;if(n>200)continue;
+    const snip=esc(t.slice(Math.max(0,i-160),i+200)).replace(new RegExp(esc(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"ig"),"<mark>$&</mark>");
+    h+=`<div class="card" style="margin:10px 0"><a href="https://www.loc.gov/resource/sn97064597/${d}/ed-1/?sp=${p}" target="_blank" rel="noopener">${d}, page ${p} ↗</a><div class="small">…${snip}…</div></div>`}}
+  $("#out").innerHTML=`<p class="small">${n} matching pages${n>200?", first 200 shown":""}</p>`+h};
+});
+</script></body></html>

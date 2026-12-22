@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Churches, schools and businesses · Black Greensboro</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Churches, schools <i>&amp; businesses</i></h1><div class="row"><input id="q" placeholder="Name or street" aria-label="Name or street"><select id="t" aria-label="Type"><option value="">All types</option></select></div><p class="small">Names that appear in two or more years. Grouped by spelling, so one place can have several cards. Types are guessed from words in the name.</p><p id="n" class="small"></p><div class="cards" id="out"></div>
+</main><script src="common.js"></script><script>
+
+get("institutions.json").then(async I=>{const m=await meta;
+ $("#t").insertAdjacentHTML("beforeend",[...new Set(I.map(x=>x.t))].sort().map(t=>`<option>${t}</option>`).join(""));$("#q").value=q.get("q")||"";$("#t").value=q.get("t")||"";
+ function draw(){const s=$("#q").value.toLowerCase(),t=$("#t").value;const r=I.filter(x=>(!t||x.t==t)&&(!s||(x.n+" "+x.a.map(a=>a[1]).join(" ")).toLowerCase().includes(s)));
+  $("#n").textContent=`${r.length.toLocaleString()} names${r.length>150?", first 150 shown":""}`;
+  $("#out").innerHTML=r.slice(0,150).map(x=>`<div class="card"><h3>${esc(x.n)}</h3><div class="small">${x.t} · ${x.y[0]}–${x.y.at(-1)} · ${x.y.length} directories</div><details><summary class="small">Addresses by year</summary>${x.a.map(a=>`<div class="small">${source(m,a[0])} ${esc(a[1])}</div>`).join("")}</details></div>`).join("")}
+ $("#q").oninput=$("#t").onchange=draw;draw();
+});
+</script></body></html>

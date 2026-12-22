@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Black Greensboro, 1879–1952</title><link rel="stylesheet" href="style.css"></head><body><main>
+<p class="small">NORTH CAROLINA / 1879–1952</p><h1>Black <i>Greensboro</i></h1>
+<p id="lede">Homes, work, churches, schools and businesses, read from the city directories.</p>
+<p class="warn">AI-built draft, not checked by a historian. Names and addresses come from uncorrected OCR. Check every one against the original page.</p>
+<h2>Search the directories</h2><form class="row" id="f"><input id="name" placeholder="Surname first, e.g. Dudley James" size="32" aria-label="Name"><input id="extra" placeholder="Job or street (optional)" aria-label="Job or street"><select id="yr" aria-label="Year"><option value="">All years</option></select><button>Search</button></form><div id="out"></div>
+<h2>Listings by year</h2><div class="bars" id="bars"></div><p class="small" id="barnote">Each bar is one directory. Bar height reflects what the directory listed and what the scan could read, not population. Select a bar to open its map.</p>
+<h2>Places to start</h2><div class="cards" id="cards"></div>
+</main><script src="common.js"></script><script>
+
+meta.then(m=>{
+ $("#lede").textContent=`${m.total.toLocaleString()} listings from ${m.years.length} city directories, with ${m.blocks.toLocaleString()} street blocks on the map.`;
+ $("#yr").insertAdjacentHTML("beforeend",m.years.map(y=>`<option>${y}</option>`).join(""));
+ const max=Math.max(...Object.values(m.counts));
+ $("#bars").innerHTML=m.years.map(y=>`<a href="map.html?year=${y}" style="height:${100*m.counts[y]/max}%" title="${y}: ${m.counts[y].toLocaleString()} listings" aria-label="${y}: ${m.counts[y]} listings"></a>`).join("");
+ $("#barnote").insertAdjacentHTML("afterbegin",`${m.years[0]} to ${m.years.at(-1)}. `);
+ if(q.get("name")){$("#name").value=q.get("name");search()}
+});
+const cards=[["Warnersville","index.html?name=&text=Warnersville","Listings that name the neighborhood"],["East Market Street","streets.html?s=market","Homes and businesses along the corridor"],["Dudley Street","streets.html?s=dudley","Walk the street house by house"],["A. and T. College","institutions.html?q=T+College","The college in the listings"],["Bennett College","institutions.html?q=Bennett","The college in the listings"],["L. Richardson Memorial Hospital","institutions.html?q=Richardson","The hospital in the listings"],["Churches","institutions.html?t=Churches","Congregations and their addresses"],["The Future Outlook","newspaper.html","Search the Black weekly"]];
+$("#cards").innerHTML=cards.map(([t,h,d])=>`<a class="card" href="${h}"><h3>${t}</h3><span class="small">${d}</span></a>`).join("");
+async function search(){
+ const name=$("#name").value.trim().toLowerCase(), extra=$("#extra").value.trim().toLowerCase(), yr=$("#yr").value, m=await meta;
+ if(name.length<2&&extra.length<3){$("#out").textContent="Type at least two letters of a name, or three of a job or street.";return}
+ $("#out").textContent="Searching…";
+ const keys=name?[/[a-z]/.test(name[0])?name[0]:"0"]:"abcdefghijklmnopqrstuvwxyz0".split("");
+ const hits=[];let n=0;
+ for(const k of keys){const d=await get(`search/${k}.json`).catch(()=>[]);
+  for(const r of d){if(name&&!r[0].toLowerCase().startsWith(name))continue;if(yr&&r[3]!=yr)continue;if(extra&&!(r[1]+" "+r[2]+" "+r[0]).toLowerCase().includes(extra))continue;n++;if(hits.length<400)hits.push(r)}}
+ $("#out").innerHTML=`<p class="small">${n.toLocaleString()} listings${n>400?", first 400 shown":""}</p>`+(n?table(["Name","Work or note","Address","Directory"],hits.map(r=>[esc(r[0]),esc(r[1]),esc(r[2]),source(m,r[3],r[4])])):"");
+}
+$("#f").onsubmit=e=>{e.preventDefault();search()};
+if(q.get("text")){$("#extra").value=q.get("text");search()}
+</script></body></html>

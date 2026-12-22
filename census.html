@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Census · Black Greensboro</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>The <i>census</i></h1><p>Greensboro's Black and total population in each census, set beside the directory nearest that year.</p><div id="out"></div>
+<p class="small">Source: U.S. Census Bureau, Gibson and Jung (2005), <a href="https://www.census.gov/library/working-papers/2005/demo/POP-twps0076.html">Historical Census Statistics on Population Totals by Race</a>, North Carolina Table 34. That table gives no race figure for 1880. City limits changed over time, which affects comparisons.</p>
+<p class="warn">A directory listing is not a person counted by the census. Directories mostly list adults, workers, households and businesses, and these counts include scan errors. The last column shows how coverage differs between years, not how many residents were missed.</p>
+</main><script src="common.js"></script><script>
+const C=[[1870,497,128],[1890,3317,1227],[1900,10035,4086],[1910,15895,5710],[1920,19861,5973],[1930,53569,14050],[1940,59319,16343],[1950,74389,19109],[1960,119574,30817],[1970,144076,40633]];
+meta.then(m=>{$("#out").innerHTML=table(["Census","Total","Black","Black share","Nearest directory","Listings","Listings per 100 Black residents"],C.map(([y,t,b])=>{const d=m.years.reduce((a,x)=>Math.abs(x-y)<Math.abs(a-y)?x:a),ok=Math.abs(d-y)<=2,n=m.counts[d];
+return [y,t.toLocaleString(),b.toLocaleString(),(100*b/t).toFixed(1)+"%",ok?`<a href="map.html?year=${d}">${d}</a>`:"none close",ok?n.toLocaleString():"",ok?Math.round(100*n/b):""]}))});
+</script></body></html>
