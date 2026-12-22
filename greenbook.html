@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Book · Black Greensboro</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>The <i>Green Book</i></h1>
+<p>Victor H. Green's travel guide told Black motorists where they could eat, sleep and get service. These are the Greensboro addresses in the 1939, 1946, 1947, 1956 and 1963–64 editions, set beside what the city directories print at the same number.</p>
+<p class="small">1939, 1947, 1956 and 1963–64 come from the listings data published by <a href="https://github.com/ffleming/greenbookatlas.org" target="_blank" rel="noopener">greenbookatlas.org</a>; 1946 was typed from page 65 of the Library of Congress copy. Other editions were not checked. A shared address does not by itself prove that two names are the same business or household. One taxi service (Green &amp; Chavis, 720 Eaton Street) is left out: the dataset puts it in Greensboro, but the 1946 page prints it under Henderson.</p>
+<p><a href="map.html?greenbook=1">See all of these on the block map →</a></p>
+<div id="places"></div>
+</main><script src="common.js"></script><script>
+const ed=y=>y=="1963"?"1963–64":y;
+Promise.all([meta,fetch("greenbook.json").then(r=>r.json())]).then(([M,G])=>{
+ $("#places").innerHTML=G.places.map(p=>{
+  const editions=[...new Set(p.listings.map(l=>l[0]))].map(ed).join(", ");
+  return `<section id="${p.id}"><h2>${esc(p.addr)}</h2><p class="small">Listed in ${editions}</p>${table(["Edition","Name as listed","Kind","Address as listed"],p.listings.map(l=>[ed(l[0]),esc(l[1]),esc(l[2]),esc(l[3])]))}${p.note?`<p class="small">${esc(p.note)}</p>`:""}
+  ${p.inst.length?`<p>Institution files at this address: ${p.inst.map(i=>`<a href="institutions.html#${i[0]}">${esc(i[1])}</a>`).join(" · ")}</p>`:""}
+  ${p.dir.length?`<details><summary>Names the city directories print at this number (${p.dir.length})</summary>${table(["Name, as scanned","Directory years"],p.dir.map(d=>[esc(d[0]),d[1].map(y=>source(M,y)).join(", ")]))}</details>`:`<p class="small">No directory line was matched to this address.</p>`}
+  ${p.paper.length?`<details><summary>In The Future Outlook (${p.paper.length} pages)</summary>${p.paper.map(h=>`<p class="small"><a href="https://www.loc.gov/resource/sn97064597/${h[0]}/ed-1/?sp=${h[1]}" target="_blank" rel="noopener">${h[0]}, page ${h[1]}</a>: …${esc(h[2])}<mark>${esc(h[3])}</mark>${esc(h[4])}…</p>`).join("")}</details>`:""}</section>`}).join("");
+ if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()});
+</script></body></html>

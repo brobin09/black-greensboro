@@ -13,3 +13,11 @@ table{width:100%;border-collapse:collapse;font:14px/1.45 system-ui}td,th{text-al
 /* soft blue and gold */
 nav{background:#e9f0f9;border-bottom:2px solid #dcc98f}nav a[aria-current]{border-bottom-color:#c5a654}
 h1 i{color:#a5863a}h2{border-bottom:1px solid #eadfba;padding-bottom:4px}.card{border-top:3px solid #dcc98f}
+
+/* map legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--c,#4c6c9e);background:color-mix(in srgb,var(--c,#4c6c9e) 50%,transparent)}
+.legend .dot.dashed{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 30%,transparent)}
+.legend .s1{width:8px;height:8px}.legend .s2{width:16px;height:16px}.legend .s3{width:26px;height:26px}
+.legend .sq,.gbmark{display:inline-block;width:14px;height:14px;background:#4f8a55;border:2px solid #fff;box-shadow:0 0 0 1px #2f5a35}
+.legend .sq{margin:0 2px}
